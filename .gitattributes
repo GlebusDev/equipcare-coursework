@@ -1,0 +1,6 @@
+* text=auto
+*.sql text eol=lf
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.docx binary
+docs/requirements/** -text
