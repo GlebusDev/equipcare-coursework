@@ -1,0 +1,57 @@
+name: Проверки реестра
+on:
+  pull_request:
+    branches: [dev, main]
+  push:
+    branches: [dev, main]
+permissions:
+  contents: read
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      POSTGRES_DB: equipcare_test
+      POSTGRES_USER: equipcare_owner
+      POSTGRES_PASSWORD: owner-ci-only
+      APP_DB_PASSWORD: app-ci-only
+      DB_PORT: 55432
+      WEB_PORT: 8001
+      TEST_WEB_URL: http://127.0.0.1:8001
+      DEMO_EDITOR_PASSWORD: editor-ci-only
+      DEMO_READER_PASSWORD: reader-ci-only
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: Базовая схема PostgreSQL 16 и существующий демонабор
+        run: |
+          docker compose up -d --build --wait db redis
+          docker compose exec -T db equipcare-db demo
+          docker compose exec -T db equipcare-db check
+      - name: Обновление существующей базы, сборка React и запуск API
+        run: |
+          docker compose up -d --build --wait api
+          docker compose run --rm --no-deps -e DEMO_EDITOR_PASSWORD -e DEMO_READER_PASSWORD migrate python -m app.demo_users
+          docker compose exec -T db equipcare-db check
+      - name: Чистая установка на отдельной базе
+        run: |
+          docker compose exec -T db createdb -U equipcare_owner equipcare_clean_test
+          docker compose exec -T -e POSTGRES_DB=equipcare_clean_test db equipcare-db migrate
+          docker compose run --rm --no-deps -e POSTGRES_DB=equipcare_clean_test migrate
+          docker compose exec -T -e POSTGRES_DB=equipcare_clean_test db equipcare-db demo
+          docker compose exec -T -e POSTGRES_DB=equipcare_clean_test db equipcare-db check
+      - name: Проверки API
+        run: |
+          pip install -r requirements-test.txt
+          python -m pytest -q
+      - name: Два браузерных окна
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run test:e2e

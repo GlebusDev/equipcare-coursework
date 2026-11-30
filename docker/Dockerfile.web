@@ -1,0 +1,16 @@
+FROM node:22-alpine AS ui
+WORKDIR /src
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ .
+RUN npm run build
+
+FROM python:3.13-slim
+WORKDIR /service
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY app/ app/
+COPY alembic.ini .
+COPY migrations/ migrations/
+COPY --from=ui /src/dist/ frontend/dist/
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
