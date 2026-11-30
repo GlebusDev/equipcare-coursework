@@ -16,7 +16,9 @@ async def save(db: DB, request: Request):
     try:
         await request.app.state.redis.publish(CHANNEL, "refresh")
     except RedisError:
-        logging.getLogger(__name__).warning("Не удалось опубликовать уведомление реестра")
+        logging.getLogger(__name__).warning(
+            "Не удалось опубликовать уведомление реестра"
+        )
 
 
 @router.get("/api/events", tags=["Реестр"])
@@ -40,5 +42,8 @@ async def events(request: Request, user: User, db: DB):
                 else:
                     yield ": keepalive\n\n"
 
-    return StreamingResponse(stream(), media_type="text/event-stream",
-                             headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+    return StreamingResponse(
+        stream(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )

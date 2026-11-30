@@ -1,4 +1,5 @@
 """Карточки оборудования, ручные остатки и связи справочника."""
+
 from alembic import op
 
 revision = "006_registry"

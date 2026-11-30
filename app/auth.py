@@ -40,15 +40,26 @@ def session_key(token: str):
 
 async def current_user(request: Request, db: DB) -> Employee:
     token = request.cookies.get(COOKIE)
-    employee_id = await request.app.state.redis.get(session_key(token)) if token else None
+    employee_id = (
+        await request.app.state.redis.get(session_key(token)) if token else None
+    )
     if not employee_id:
         raise HTTPException(401, "Войдите в систему")
-    row = (await db.execute(text("""
+    row = (
+        (
+            await db.execute(
+                text("""
         SELECT e.id, e.full_name AS name,
                ARRAY(SELECT code FROM core.role r JOIN core.employee_role er
                      ON er.role_code=r.code WHERE er.employee_id=e.id) AS roles
         FROM core.employee e WHERE e.id=:id AND e.active
-    """), {"id": int(employee_id)})).mappings().one_or_none()
+    """),
+                {"id": int(employee_id)},
+            )
+        )
+        .mappings()
+        .one_or_none()
+    )
     if row is None:
         raise HTTPException(401, "Учётная запись недоступна")
     return Employee(**row)
@@ -75,17 +86,32 @@ def valid_password(stored, supplied):
 
 @router.post("/login", status_code=204)
 async def login(data: Credentials, request: Request, response: Response, db: DB):
-    row = (await db.execute(text("""
+    row = (
+        await db.execute(
+            text("""
         SELECT id, password_hash FROM core.employee WHERE login=:login AND active
-    """), {"login": data.login.strip()})).first()
-    valid = await asyncio.to_thread(valid_password, row.password_hash if row else None,
-                                    data.password.get_secret_value())
+    """),
+            {"login": data.login.strip()},
+        )
+    ).first()
+    valid = await asyncio.to_thread(
+        valid_password,
+        row.password_hash if row else None,
+        data.password.get_secret_value(),
+    )
     if not valid or not row:
         raise HTTPException(401, "Неверный логин или пароль")
     token = secrets.token_urlsafe(32)
     await request.app.state.redis.set(session_key(token), row.id, ex=TTL)
-    response.set_cookie(COOKIE, token, max_age=TTL, httponly=True, samesite="strict",
-                        secure=os.getenv("COOKIE_SECURE", "0") == "1", path="/api")
+    response.set_cookie(
+        COOKIE,
+        token,
+        max_age=TTL,
+        httponly=True,
+        samesite="strict",
+        secure=os.getenv("COOKIE_SECURE", "0") == "1",
+        path="/api",
+    )
 
 
 @router.get("/me")
