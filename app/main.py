@@ -24,3 +24,22 @@ async def lifespan(app):
 
 app = FastAPI(title="EquipCare", lifespan=lifespan)
 app.include_router(auth.router)
+
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import IntegrityError
+
+from . import events, registry
+
+app.include_router(registry.router)
+app.include_router(events.router)
+
+
+@app.exception_handler(IntegrityError)
+async def constraint_error(request, exc):
+    state = getattr(exc.orig, "sqlstate", None)
+    if state == "23505":
+        return JSONResponse({"detail": "Этот номер или код уже занят"}, status_code=409)
+    if state in {"23514", "23P01", "23503"}:
+        return JSONResponse({"detail": "Проверьте ссылки, остаток и причину перемещения при простое"},
+                            status_code=422)
+    raise exc
