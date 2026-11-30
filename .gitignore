@@ -9,3 +9,7 @@ __pycache__/
 .idea/
 .vscode/
 *.dump
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/

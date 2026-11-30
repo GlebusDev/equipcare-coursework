@@ -43,3 +43,13 @@ async def constraint_error(request, exc):
         return JSONResponse({"detail": "Проверьте ссылки, остаток и причину перемещения при простое"},
                             status_code=422)
     raise exc
+
+from . import parts
+
+app.include_router(parts.router)
+
+from fastapi.staticfiles import StaticFiles
+from .database import ROOT
+
+if (ROOT / "frontend/dist").is_dir():
+    app.mount("/", StaticFiles(directory=ROOT / "frontend/dist", html=True), name="registry-ui")
