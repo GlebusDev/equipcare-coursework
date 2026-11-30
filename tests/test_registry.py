@@ -170,7 +170,11 @@ def test_permissions_and_logout(client, owner):
     )
     token = client.cookies.get("equipcare_session")
     assert client.post("/auth/logout").status_code == 204
-    client.cookies.set("equipcare_session", token)
-    assert client.get("/auth/me").status_code == 401
+    assert (
+        client.get(
+            "/auth/me", headers={"Cookie": f"equipcare_session={token}"}
+        ).status_code
+        == 401
+    )
     login(client)
     assert {"asset_specialist", "admin"} <= set(client.get("/auth/me").json()["roles"])

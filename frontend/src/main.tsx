@@ -139,6 +139,7 @@ function Details({
           <label>
             Комплектующая
             <select
+              aria-label="Комплектующая"
               value={selected}
               onChange={(e) => setSelected(e.target.value)}
             >
