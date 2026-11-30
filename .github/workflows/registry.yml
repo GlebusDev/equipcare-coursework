@@ -21,11 +21,11 @@ jobs:
       DEMO_EDITOR_PASSWORD: editor-ci-only
       DEMO_READER_PASSWORD: reader-ci-only
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: '22'
       - name: Базовая схема PostgreSQL 16 и существующий демонабор
