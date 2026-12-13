@@ -1,0 +1,67 @@
+.planning {
+    display: grid;
+    gap: var(--section-gap);
+    max-width: var(--layout-width);
+    margin-inline: auto;
+    padding: var(--page-padding);
+
+    & &__title {
+        margin: 0;
+    }
+
+    &__panels {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+        gap: var(--section-gap);
+    }
+
+    &__card-title {
+        margin: 0;
+        font-size: var(--heading-size);
+        font-weight: 600;
+        white-space: normal;
+    }
+
+    &__fields,
+    &__filters {
+        display: grid;
+        gap: var(--control-gap);
+    }
+
+    &__fields {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+    }
+
+    &__filters {
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+        align-items: end;
+        margin-bottom: var(--section-gap);
+
+        .ant-form-item {
+            margin-bottom: 0;
+        }
+    }
+
+    &__filter-actions {
+        grid-column: 1 / -1;
+    }
+
+    &__move {
+        max-width: 30rem;
+        margin-bottom: var(--section-gap);
+        padding: var(--section-gap);
+        border: 1px solid var(--color-border);
+        border-radius: var(--panel-radius);
+        background: var(--color-surface-subtle);
+
+        h3 {
+            margin-bottom: var(--control-gap);
+        }
+    }
+
+    &__rules {
+        margin-bottom: 0;
+        padding-inline-start: var(--section-gap);
+        overflow-wrap: anywhere;
+    }
+}
