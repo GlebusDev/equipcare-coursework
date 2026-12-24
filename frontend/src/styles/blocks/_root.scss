@@ -1,0 +1,16 @@
+:root {
+    --color-page: #f3f5f7;
+    --color-surface-subtle: #f8fafb;
+    --color-border: #dce4e7;
+    --layout-width: 76rem;
+    --page-padding: clamp(0.75rem, 3vw, 2rem);
+    --section-gap: 1.25rem;
+    --control-gap: 0.75rem;
+    --panel-radius: 0.5rem;
+    --heading-size: 1.125rem;
+}
+
+body {
+    margin: 0;
+    background: var(--color-page);
+}
