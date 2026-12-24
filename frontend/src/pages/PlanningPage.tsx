@@ -125,7 +125,10 @@ export default function PlanningPage() {
 
     return (
         <main className="planning">
-            <Typography.Title className="planning__title">График ТОиР</Typography.Title>
+            <header className="planning__heading">
+                <Typography.Title className="planning__title">График ТОиР</Typography.Title>
+                <a href="/analytics">История и аналитика ↗</a>
+            </header>
             {error && <Alert type="error" title={error} showIcon />}
             {message && <Alert type="success" title={message} showIcon />}
 

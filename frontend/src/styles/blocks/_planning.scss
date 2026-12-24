@@ -9,6 +9,19 @@
         margin: 0;
     }
 
+    &__heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: var(--control-gap);
+
+        a {
+            color: #1d5e66;
+            font: 600 0.9375rem system-ui, sans-serif;
+        }
+    }
+
     &__panels {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));

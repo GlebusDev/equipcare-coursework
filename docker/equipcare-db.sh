@@ -36,7 +36,8 @@ SQL
     done
     ;;
   demo)  exec "${sql[@]}" -f "$root/demo.sql" ;;
+  demo-analytics) exec "${sql[@]}" -f "$root/demo_analytics.sql" ;;
   check) exec "${sql[@]}" -f "$root/check.sql" ;;
   sql)   exec "${sql[@]}" ;;
-  *) echo "equipcare-db {migrate|demo|check|sql}" >&2; exit 2 ;;
+  *) echo "equipcare-db {migrate|demo|demo-analytics|check|sql}" >&2; exit 2 ;;
 esac
